@@ -928,7 +928,12 @@
                                 <td><strong>Upazila</strong></td>
                                 <td id="profile-upazila">-</td>
                             </tr>
-                            <!-- New Expiration Date Row -->
+                            <!-- Renewal Date Row (Above Expiration Date) -->
+                            <tr>
+                                <td><strong>Renewal Date</strong></td>
+                                <td id="profile-renewal-date">-</td>
+                            </tr>
+                            <!-- Expiration Date Row -->
                             <tr>
                                 <td><strong>Expiration Date</strong></td>
                                 <td id="profile-expiration-date">-</td>
@@ -1053,6 +1058,7 @@
         const profileDivision = document.getElementById('profile-division');
         const profileDistrict = document.getElementById('profile-district');
         const profileUpazila = document.getElementById('profile-upazila');
+        const profileRenewalDate = document.getElementById('profile-renewal-date');
         const profileExpirationDate = document.getElementById('profile-expiration-date');
         const previewCardBtn = document.getElementById('preview-card-btn');
         const downloadCardBtn = document.getElementById('download-card-btn');
@@ -1137,6 +1143,21 @@
                 });
             }
             return dateString;
+        }
+
+        // Helper to extract date field from userData
+        function getDateField(userData, fieldNames) {
+            for (const fieldName of fieldNames) {
+                const val = userData[fieldName];
+                if (val !== undefined && val !== null) {
+                    if (typeof val === 'string' && val.trim() !== '') {
+                        return val.trim();
+                    } else if (typeof val === 'object' && val.seconds) {
+                        return val;
+                    }
+                }
+            }
+            return null;
         }
 
         // Calculate time difference for countdown - FIXED VERSION
@@ -1359,10 +1380,22 @@
                 updateIfExists(profileDistrict, userData.district);
                 updateIfExists(profileUpazila, userData.upazila);
                 
-                // Check for expiration date in user data
-                let expirationDate = null;
+                // Check for renewal date in user data
+                const renewalFieldNames = [
+                    'renewaldate',
+                    'renewalDate',
+                    'renewDate',
+                    'renewdate',
+                    'cardRenewalDate',
+                    'cardrenewaldate'
+                ];
+                const renewalDate = getDateField(userData, renewalFieldNames);
                 
-                // Check various possible field names for expiration date
+                if (profileRenewalDate) {
+                    profileRenewalDate.textContent = renewalDate ? formatDate(renewalDate) : '-';
+                }
+                
+                // Check for expiration date in user data
                 const possibleFieldNames = [
                     'expirationDate',
                     'expirationdate',
@@ -1374,14 +1407,7 @@
                     'cardExpiration',
                     'cardexpiration'
                 ];
-                
-                for (const fieldName of possibleFieldNames) {
-                    if (userData[fieldName] && userData[fieldName].trim() !== '') {
-                        expirationDate = userData[fieldName];
-                        console.log(`Found expiration date in field: ${fieldName}`, expirationDate);
-                        break;
-                    }
-                }
+                const expirationDate = getDateField(userData, possibleFieldNames);
                 
                 // Update expiration date display
                 if (profileExpirationDate) {
@@ -1432,7 +1458,6 @@
         // Create ID Card HTML for preview - Validity Remaining REMOVED as requested
         function createIDCardHTML(userData, userId) {
             // Get expiration date
-            let expirationDate = null;
             const possibleFieldNames = [
                 'expirationDate',
                 'expirationdate',
@@ -1444,13 +1469,7 @@
                 'cardExpiration',
                 'cardexpiration'
             ];
-            
-            for (const fieldName of possibleFieldNames) {
-                if (userData[fieldName] && userData[fieldName].trim() !== '') {
-                    expirationDate = userData[fieldName];
-                    break;
-                }
-            }
+            const expirationDate = getDateField(userData, possibleFieldNames);
             
             return `
                 <div class="id-card-header">
