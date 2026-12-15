@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRH Admin Panel - ID Card Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef2f7 0%, #d7e1ec 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1560px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #0f172a, #1e293b, #334155);
+            color: #fff;
+            padding: 20px 26px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+            margin-bottom: 24px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-left i {
+            font-size: 2.1rem;
+            color: #38bdf8;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 3px;
+            letter-spacing: 0.3px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.22s ease;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #15803d;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: #fff;
+            padding: 7px 11px;
+            font-size: 0.82rem;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #d97706;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+            padding: 7px 11px;
+            font-size: 0.82rem;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .btn-logout:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: #475569;
+            color: #fff;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #334155;
+        }
+
+        .view-link-btn {
+            background: #0284c7;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .view-link-btn:hover {
+            background: #0369a1;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert-info {
+            background: #e0f2fe;
+            color: #075985;
+            border: 1px solid #7dd3fc;
+        }
+
+        /* Login Card */
+        .login-box {
+            max-width: 420px;
+            margin: 45px auto;
+            background: #fff;
+            padding: 34px;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 22px;
+            font-size: 1.4rem;
+            color: #0f172a;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: #334155;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            background: #fff;
+            color: #1e293b;
+        }
+
+        .form-group input:disabled {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Dashboard Section */
+        #dashboard-section {
+            display: none;
+        }
+
+        /* Top Overview Layout: 4 Stat Cards + Gender Donut Card */
+        .overview-layout {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 20px;
+            margin-bottom: 22px;
+            align-items: stretch;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px 22px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 5px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.11);
+        }
+
+        .stat-card.active-filter {
+            background: #f8fafc;
+            box-shadow: 0 0 0 2px #2563eb;
+        }
+
+        .stat-card.total { border-left-color: #2563eb; }
+        .stat-card.week  { border-left-color: #0ea5e9; }
+        .stat-card.month { border-left-color: #16a34a; }
+        .stat-card.expired { border-left-color: #dc2626; }
+
+        .stat-info h4 {
+            font-size: 0.82rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .stat-info .stat-number {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .stat-info .stat-sub {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .stat-card.total .stat-icon   { background: #eff6ff; color: #2563eb; }
+        .stat-card.week .stat-icon    { background: #e0f2fe; color: #0284c7; }
+        .stat-card.month .stat-icon   { background: #dcfce7; color: #16a34a; }
+        .stat-card.expired .stat-icon { background: #fee2e2; color: #dc2626; }
+
+        /* Gender Donut Card */
+        .gender-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .gender-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .gender-card-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gender-card-header span {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .gender-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .donut-wrapper {
+            position: relative;
+            width: 148px;
+            height: 148px;
+            flex-shrink: 0;
+        }
+
+        .donut-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .donut-segment {
+            fill: none;
+            stroke-width: 22;
+            cursor: pointer;
+            transition: stroke-width 0.2s ease, opacity 0.2s ease;
+        }
+
+        .donut-segment:hover {
+            stroke-width: 25;
+            opacity: 0.9;
+        }
+
+        .donut-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .donut-center strong {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .donut-center small {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .gender-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            min-width: 175px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .legend-item:hover {
+            background: #f1f5f9;
+            transform: translateX(2px);
+        }
+
+        .legend-item.active-filter {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .legend-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-male   { background: #2563eb; }
+        .dot-female { background: #ec4899; }
+        .dot-other  { background: #8b5cf6; }
+
+        .legend-right {
+            text-align: right;
+        }
+
+        .legend-count {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #0f172a;
+        }
+
+        .legend-pct {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: #fff;
+            padding: 16px 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pill-btn.active {
+            background: #1e293b;
+            color: #fff;
+            border-color: #1e293b;
+        }
+
+        .search-wrap {
+            position: relative;
+            min-width: 280px;
+            flex: 1;
+            max-width: 420px;
+        }
+
+        .search-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+        }
+
+        .search-wrap input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1750px;
+        }
+
+        thead th {
+            background: #1e293b;
+            color: #fff;
+            padding: 13px 12px;
+            text-align: left;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.86rem;
+            vertical-align: middle;
+            white-space: nowrap;
+            background: #fff;
+        }
+
+        tbody tr:hover td {
+            background: #f8fafc;
+        }
+
+        th.sticky-col-left,
+        td.sticky-col-left {
+            position: sticky;
+            left: 0;
+            z-index: 4;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+        }
+
+        thead th.sticky-col-left {
+            z-index: 6;
+            background: #0f172a;
+        }
+
+        th.sticky-col-right,
+        td.sticky-col-right {
+            position: sticky;
+            right: 0;
+            z-index: 4;
+            box-shadow: -2px 0 5px rgba(0, 0, 0, 0.05);
+        }
+
+        thead th.sticky-col-right {
+            z-index: 6;
+            background: #0f172a;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-blood {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge-valid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-expired {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        /* Pagination Footer */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .pagination-info {
+            font-size: 0.86rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .page-btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #1e293b;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s ease;
+        }
+
+        .page-btn:hover:not(:disabled):not(.active) {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        .page-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .ellipsis-btn {
+            background: #f1f5f9;
+            border-style: dashed;
+            color: #334155;
+            letter-spacing: 1px;
+        }
+
+        .ellipsis-btn:hover {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 24px 28px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            color: #0f172a;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: #64748b;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 1120px) {
+            .overview-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .pagination-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .pagination-controls {
+                justify-content: center;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Top Header -->
+        <div class="header">
+            <div class="header-left">
+                <i class="fas fa-user-shield"></i>
+                <div>
+                    <h1>MRH Online Registration Authority</h1>
+                    <p>Admin Control Panel — ID Card Database & Analytics</p>
+                </div>
+            </div>
+            <div id="admin-controls" style="display: none; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span id="admin-email-badge" style="font-size: 0.88rem; color: #e2e8f0; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px;"></span>
+                <button class="btn btn-secondary" id="refresh-btn">
+                    <i class="fas fa-sync-alt"></i> Reload Data
+                </button>
+                <button class="btn btn-logout" id="admin-logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <div class="alert" id="alert-box"></div>
+
+        <!-- Admin Login Section -->
+        <div class="login-box" id="login-section">
+            <h2><i class="fas fa-lock"></i> Admin Login</h2>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-email">Admin Email</label>
+                    <input type="email" id="admin-email" placeholder="Enter admin email" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Admin Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="admin-login-btn" style="width: 100%; justify-content: center; padding: 12px;">
+                    <i class="fas fa-sign-in-alt"></i> Login to Admin Panel
+                </button>
+            </form>
+        </div>
+
+        <!-- Admin Dashboard Section -->
+        <div id="dashboard-section">
+            <!-- Overview: 4 Stat Cards + Gender Donut Chart -->
+            <div class="overview-layout">
+                <div class="stats-grid">
+                    <div class="stat-card total active-filter" data-filter="all" title="Click to show all users">
+                        <div class="stat-info">
+                            <h4>Total Users</h4>
+                            <div class="stat-number" id="stat-total">0</div>
+                            <div class="stat-sub">All registered records</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card week" data-filter="week" title="Click to filter new users this week">
+                        <div class="stat-info">
+                            <h4>New This Week</h4>
+                            <div class="stat-number" id="stat-week">0</div>
+                            <div class="stat-sub">Last 7 days</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card month" data-filter="month" title="Click to filter new users this month">
+                        <div class="stat-info">
+                            <h4>New This Month</h4>
+                            <div class="stat-number" id="stat-month">0</div>
+                            <div class="stat-sub">Current calendar month</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card expired" data-filter="expired" title="Click to filter expired ID cards">
+                        <div class="stat-info">
+                            <h4>Expired Cards</h4>
+                            <div class="stat-number" id="stat-expired">0</div>
+                            <div class="stat-sub">Expiration date passed</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-times"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gender Donut Chart Card -->
+                <div class="gender-card">
+                    <div class="gender-card-header">
+                        <h3><i class="fas fa-chart-pie" style="color: #2563eb;"></i> Gender Distribution</h3>
+                        <span>Male vs Female</span>
+                    </div>
+                    <div class="gender-content">
+                        <div class="donut-wrapper">
+                            <svg class="donut-svg" viewBox="0 0 120 120" id="gender-donut-svg">
+                                <circle cx="60" cy="60" r="44" fill="none" stroke="#e2e8f0" stroke-width="22"></circle>
+                                <circle class="donut-segment" id="seg-male" cx="60" cy="60" r="44" stroke="#2563eb" stroke-dasharray="0 276.46" stroke-dashoffset="0" data-filter="male"></circle>
+                                <circle class="donut-segment" id="seg-female" cx="60" cy="60" r="44" stroke="#ec4899" stroke-dasharray="0 276.46" stroke-dashoffset="0" data-filter="female"></circle>
+                                <circle class="donut-segment" id="seg-other" cx="60" cy="60" r="44" stroke="#8b5cf6" stroke-dasharray="0 276.46" stroke-dashoffset="0" data-filter="other"></circle>
+                            </svg>
+                            <div class="donut-center">
+                                <strong id="donut-total-count">0</strong>
+                                <small>Users</small>
+                            </div>
+                        </div>
+
+                        <div class="gender-legend">
+                            <div class="legend-item" data-filter="male" title="Click to filter Male users">
+                                <div class="legend-left">
+                                    <span class="legend-dot dot-male"></span>
+                                    <span>Male Users</span>
+                                </div>
+                                <div class="legend-right">
+                                    <div class="legend-count" id="male-count">0</div>
+                                    <div class="legend-pct" id="male-pct">0%</div>
+                                </div>
+                            </div>
+
+                            <div class="legend-item" data-filter="female" title="Click to filter Female users">
+                                <div class="legend-left">
+                                    <span class="legend-dot dot-female"></span>
+                                    <span>Female Users</span>
+                                </div>
+                                <div class="legend-right">
+                                    <div class="legend-count" id="female-count">0</div>
+                                    <div class="legend-pct" id="female-pct">0%</div>
+                                </div>
+                            </div>
+
+                            <div class="legend-item" id="other-legend-item" data-filter="other" style="display: none;" title="Click to filter Other users">
+                                <div class="legend-left">
+                                    <span class="legend-dot dot-other"></span>
+                                    <span>Other</span>
+                                </div>
+                                <div class="legend-right">
+                                    <div class="legend-count" id="other-count">0</div>
+                                    <div class="legend-pct" id="other-pct">0%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Toolbar -->
+            <div class="toolbar">
+                <div class="filter-pills">
+                    <button class="pill-btn active" data-filter="all">All Users</button>
+                    <button class="pill-btn" data-filter="male">Male</button>
+                    <button class="pill-btn" data-filter="female">Female</button>
+                    <button class="pill-btn" data-filter="week">This Week</button>
+                    <button class="pill-btn" data-filter="month">This Month</button>
+                    <button class="pill-btn" data-filter="expired">Expired</button>
+                </div>
+
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search by ID, Name, Email, District, Upazila...">
+                </div>
+            </div>
+
+            <!-- Complete Users Table + Bottom Right Pagination -->
+            <div class="table-card">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="sticky-col-left">ID Number</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Nationality</th>
+                                <th>Religion</th>
+                                <th>Sex</th>
+                                <th>Blood Group</th>
+                                <th>Division</th>
+                                <th>District</th>
+                                <th>Upazila</th>
+                                <th>Date of Birth</th>
+                                <th>Issue Date</th>
+                                <th>Registration Date</th>
+                                <th>Renewal Date</th>
+                                <th>Expiration Date</th>
+                                <th>Download Link</th>
+                                <th class="sticky-col-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr>
+                                <td colspan="17" style="text-align: center; padding: 28px;">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination-bar" id="pagination-bar" style="display: none;">
+                    <div class="pagination-info" id="pagination-info">Showing 0–0 of 0</div>
+                    <div class="pagination-controls" id="pagination-controls"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal-backdrop" id="edit-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit User Information</h3>
+                <button class="close-btn" id="close-edit-modal">&times;</button>
+            </div>
+            <form id="edit-user-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit-id">ID Number (Cannot be changed)</label>
+                        <input type="text" id="edit-id" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-email">Email Address (Cannot be changed)</label>
+                        <input type="email" id="edit-email" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-name">Full Name</label>
+                        <input type="text" id="edit-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-nationality">Nationality</label>
+                        <input type="text" id="edit-nationality" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-religion">Religion</label>
+                        <select id="edit-religion" required>
+                            <option value="Islam">Islam</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddh">Buddh</option>
+                            <option value="Christian">Christian</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-sex">Sex</label>
+                        <select id="edit-sex" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-blood-group">Blood Group</label>
+                        <select id="edit-blood-group" required>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-division">Division</label>
+                        <select id="edit-division" required>
+                            <option value="Dhaka">Dhaka</option>
+                            <option value="Chattogram">Chattogram</option>
+                            <option value="Rajshahi">Rajshahi</option>
+                            <option value="Khulna">Khulna</option>
+                            <option value="Barishal">Barishal</option>
+                            <option value="Sylhet">Sylhet</option>
+                            <option value="Rangpur">Rangpur</option>
+                            <option value="Mymensingh">Mymensingh</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-district">District</label>
+                        <input type="text" id="edit-district" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-upazila">Upazila</label>
+                        <input type="text" id="edit-upazila" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-dob">Date of Birth</label>
+                        <input type="date" id="edit-dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-issue-date">Issue Date</label>
+                        <input type="date" id="edit-issue-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-reg-date">Registration Date</label>
+                        <input type="date" id="edit-reg-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-renewal-date">Renewal Date</label>
+                        <input type="date" id="edit-renewal-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-expiration-date">Expiration Date</label>
+                        <input type="date" id="edit-expiration-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-download-link">ID Card Download Link</label>
+                        <input type="url" id="edit-download-link" placeholder="https://drive.google.com/...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-btn">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="save-edit-btn">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            get,
+            update,
+            remove
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC9ox4Vi5WhXzaTh8i0oKuM6xKLtt3feKU",
+            authDomain: "mrh-registration-94156.firebaseapp.com",
+            databaseURL: "https://mrh-registration-94156-default-rtdb.firebaseio.com",
+            projectId: "mrh-registration-94156",
+            storageBucket: "mrh-registration-94156.firebasestorage.app",
+            messagingSenderId: "1054623307007",
+            appId: "1:1054623307007:web:d88da72217b672518f68ca",
+            measurementId: "G-6NJKR4H8MR"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const auth = getAuth(app);
+
+        // DOM Elements
+        const alertBox = document.getElementById('alert-box');
+        const loginSection = document.getElementById('login-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const adminControls = document.getElementById('admin-controls');
+        const adminEmailBadge = document.getElementById('admin-email-badge');
+        const adminLoginForm = document.getElementById('admin-login-form');
+        const adminLoginBtn = document.getElementById('admin-login-btn');
+        const adminLogoutBtn = document.getElementById('admin-logout-btn');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const searchInput = document.getElementById('search-input');
+        const usersTbody = document.getElementById('users-tbody');
+
+        // Pagination DOM Elements
+        const paginationBar = document.getElementById('pagination-bar');
+        const paginationInfo = document.getElementById('pagination-info');
+        const paginationControls = document.getElementById('pagination-controls');
+
+        // Stat Counters
+        const statTotal = document.getElementById('stat-total');
+        const statWeek = document.getElementById('stat-week');
+        const statMonth = document.getElementById('stat-month');
+        const statExpired = document.getElementById('stat-expired');
+
+        // Donut Chart Elements
+        const segMale = document.getElementById('seg-male');
+        const segFemale = document.getElementById('seg-female');
+        const segOther = document.getElementById('seg-other');
+        const donutTotalCount = document.getElementById('donut-total-count');
+        const maleCountEl = document.getElementById('male-count');
+        const femaleCountEl = document.getElementById('female-count');
+        const otherCountEl = document.getElementById('other-count');
+        const malePctEl = document.getElementById('male-pct');
+        const femalePctEl = document.getElementById('female-pct');
+        const otherPctEl = document.getElementById('other-pct');
+        const otherLegendItem = document.getElementById('other-legend-item');
+
+        // Edit Modal Elements
+        const editModal = document.getElementById('edit-modal');
+        const closeEditModalBtn = document.getElementById('close-edit-modal');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+        const editUserForm = document.getElementById('edit-user-form');
+        const saveEditBtn = document.getElementById('save-edit-btn');
+
+        // State
+        let allUsersList = [];
+        let filteredUsersList = [];
+        let activeFilter = 'all';
+        let editingUserId = null;
+
+        // Pagination State (5 items per page)
+        const PAGE_SIZE = 5;
+        let currentPage = 1;
+        let expandAllPages = false;
+
+        function showAlert(msg, type = 'info') {
+            alertBox.textContent = msg;
+            alertBox.className = `alert alert-${type} show`;
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 4500);
+        }
+
+        function parseDateValue(val) {
+            if (!val) return null;
+            if (typeof val === 'object' && val.seconds) {
+                return new Date(val.seconds * 1000);
+            }
+            const d = new Date(val);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function normalizeDateInput(val) {
+            if (!val) return '';
+            if (typeof val === 'string') {
+                return val.slice(0, 10);
+            }
+            if (typeof val === 'object' && val.seconds) {
+                return new Date(val.seconds * 1000).toISOString().slice(0, 10);
+            }
+            return '';
+        }
+
+        function getExistingDownloadLink(user) {
+            const keys = [
+                'idcarddownloadlink',
+                'idcardbownloadlink',
+                'downloadLink',
+                'idCardDownloadLink',
+                'cardDownloadLink',
+                'download_url'
+            ];
+            for (const key of keys) {
+                if (typeof user[key] === 'string' && user[key].trim() !== '') {
+                    return user[key].trim();
+                }
+            }
+            return '';
+        }
+
+        function getExistingExpiration(user) {
+            return user.expirationdate || user.expirationDate || user.expiryDate || '';
+        }
+
+        function getExistingRenewal(user) {
+            return user.renewaldate || user.renewalDate || user.renewDate || '';
+        }
+
+        function getNormalizedSex(user) {
+            const s = (user.sex || '').trim().toLowerCase();
+            if (s === 'male') return 'male';
+            if (s === 'female') return 'female';
+            return 'other';
+        }
+
+        function isExpiredCard(user) {
+            const expVal = getExistingExpiration(user);
+            const expDate = parseDateValue(expVal);
+            if (!expDate) return false;
+            expDate.setHours(23, 59, 59, 999);
+            return expDate.getTime() < Date.now();
+        }
+
+        function isRegisteredThisWeek(user) {
+            const regDate = parseDateValue(user.registrationDate);
+            if (!regDate) return false;
+            const now = new Date();
+            const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+            return regDate >= sevenDaysAgo && regDate <= now;
+        }
+
+        function isRegisteredThisMonth(user) {
+            const regDate = parseDateValue(user.registrationDate);
+            if (!regDate) return false;
+            const now = new Date();
+            return regDate.getFullYear() === now.getFullYear() && regDate.getMonth() === now.getMonth();
+        }
+
+        function updateGenderDonut(users) {
+            const maleCount = users.filter((u) => getNormalizedSex(u) === 'male').length;
+            const femaleCount = users.filter((u) => getNormalizedSex(u) === 'female').length;
+            const otherCount = users.filter((u) => getNormalizedSex(u) === 'other').length;
+            const total = users.length;
+
+            donutTotalCount.textContent = total;
+            maleCountEl.textContent = maleCount;
+            femaleCountEl.textContent = femaleCount;
+            otherCountEl.textContent = otherCount;
+
+            const malePct = total > 0 ? ((maleCount / total) * 100).toFixed(1) : '0.0';
+            const femalePct = total > 0 ? ((femaleCount / total) * 100).toFixed(1) : '0.0';
+            const otherPct = total > 0 ? ((otherCount / total) * 100).toFixed(1) : '0.0';
+
+            malePctEl.textContent = `${malePct}%`;
+            femalePctEl.textContent = `${femalePct}%`;
+            otherPctEl.textContent = `${otherPct}%`;
+
+            otherLegendItem.style.display = otherCount > 0 ? 'flex' : 'none';
+
+            const radius = 44;
+            const circumference = 2 * Math.PI * radius;
+
+            if (total === 0) {
+                segMale.setAttribute('stroke-dasharray', `0 ${circumference}`);
+                segFemale.setAttribute('stroke-dasharray', `0 ${circumference}`);
+                segOther.setAttribute('stroke-dasharray', `0 ${circumference}`);
+                return;
+            }
+
+            const maleLen = (maleCount / total) * circumference;
+            const femaleLen = (femaleCount / total) * circumference;
+            const otherLen = (otherCount / total) * circumference;
+
+            segMale.setAttribute('stroke-dasharray', `${maleLen} ${circumference}`);
+            segMale.setAttribute('stroke-dashoffset', '0');
+
+            segFemale.setAttribute('stroke-dasharray', `${femaleLen} ${circumference}`);
+            segFemale.setAttribute('stroke-dashoffset', `${-maleLen}`);
+
+            segOther.setAttribute('stroke-dasharray', `${otherLen} ${circumference}`);
+            segOther.setAttribute('stroke-dashoffset', `${-(maleLen + femaleLen)}`);
+        }
+
+        function updateDashboardStats(users) {
+            statTotal.textContent = users.length;
+            statWeek.textContent = users.filter(isRegisteredThisWeek).length;
+            statMonth.textContent = users.filter(isRegisteredThisMonth).length;
+            statExpired.textContent = users.filter(isExpiredCard).length;
+            updateGenderDonut(users);
+        }
+
+        async function verifyAdminRole(uid) {
+            const adminSnap = await get(ref(database, `admins/${uid}`));
+            return adminSnap.exists() && adminSnap.val()?.role === 'admin';
+        }
+
+        async function loadUsers() {
+            usersTbody.innerHTML = `<tr><td colspan="17" style="text-align: center; padding: 28px;">Loading users...</td></tr>`;
+            paginationBar.style.display = 'none';
+            try {
+                const snap = await get(ref(database, 'users'));
+                if (!snap.exists()) {
+                    allUsersList = [];
+                    updateDashboardStats([]);
+                    applyFiltersAndRender(true);
+                    return;
+                }
+
+                const raw = snap.val();
+                allUsersList = Object.entries(raw).map(([userId, data]) => ({
+                    userId,
+                    ...data
+                }));
+
+                allUsersList.sort((a, b) => {
+                    const da = parseDateValue(a.registrationDate)?.getTime() || 0;
+                    const db = parseDateValue(b.registrationDate)?.getTime() || 0;
+                    return db - da;
+                });
+
+                updateDashboardStats(allUsersList);
+                applyFiltersAndRender(false);
+            } catch (err) {
+                console.error('Load users error:', err);
+                showAlert('Failed to load users: ' + err.message, 'error');
+                usersTbody.innerHTML = `<tr><td colspan="17" style="text-align: center; color: #dc2626; padding: 24px;">Access denied or network error.</td></tr>`;
+            }
+        }
+
+        function applyFiltersAndRender(resetPage = true) {
+            const q = searchInput.value.trim().toLowerCase();
+
+            filteredUsersList = allUsersList.filter((u) => {
+                if (activeFilter === 'male') return getNormalizedSex(u) === 'male';
+                if (activeFilter === 'female') return getNormalizedSex(u) === 'female';
+                if (activeFilter === 'other') return getNormalizedSex(u) === 'other';
+                if (activeFilter === 'week') return isRegisteredThisWeek(u);
+                if (activeFilter === 'month') return isRegisteredThisMonth(u);
+                if (activeFilter === 'expired') return isExpiredCard(u);
+                return true;
+            });
+
+            if (q) {
+                filteredUsersList = filteredUsersList.filter((u) =>
+                    (u.userId && u.userId.toLowerCase().includes(q)) ||
+                    (u.name && u.name.toLowerCase().includes(q)) ||
+                    (u.email && u.email.toLowerCase().includes(q)) ||
+                    (u.district && u.district.toLowerCase().includes(q)) ||
+                    (u.upazila && u.upazila.toLowerCase().includes(q)) ||
+                    (u.division && u.division.toLowerCase().includes(q))
+                );
+            }
+
+            if (resetPage) {
+                currentPage = 1;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(filteredUsersList.length / PAGE_SIZE));
+            if (currentPage > totalPages) {
+                currentPage = totalPages;
+            }
+
+            renderCurrentPage();
+        }
+
+        function renderCurrentPage() {
+            const totalItems = filteredUsersList.length;
+
+            if (totalItems === 0) {
+                usersTbody.innerHTML = `<tr><td colspan="17" style="text-align: center; padding: 28px; color: #64748b;">No matching user records found.</td></tr>`;
+                paginationBar.style.display = 'none';
+                return;
+            }
+
+            const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+            const startIndex = (currentPage - 1) * PAGE_SIZE;
+            const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
+            const pageItems = filteredUsersList.slice(startIndex, endIndex);
+
+            renderUsersTable(pageItems);
+            renderPagination(totalItems, totalPages, startIndex, endIndex);
+        }
+
+        function renderPagination(totalItems, totalPages, startIndex, endIndex) {
+            paginationBar.style.display = 'flex';
+            paginationInfo.textContent = `Showing ${startIndex + 1}–${endIndex} of ${totalItems} records (5 per page)`;
+
+            let html = '';
+
+            // Previous button (<)
+            html += `
+                <button class="page-btn" id="prev-page-btn" ${currentPage === 1 ? 'disabled' : ''} title="Previous Page">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+
+            if (totalPages <= 5 || expandAllPages) {
+                // Show all page buttons
+                for (let p = 1; p <= totalPages; p++) {
+                    html += `
+                        <button class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">
+                            ${p}
+                        </button>
+                    `;
+                }
+                if (totalPages > 5 && expandAllPages) {
+                    html += `
+                        <button class="page-btn ellipsis-btn" id="collapse-pages-btn" title="Collapse pages">
+                            <i class="fas fa-compress-alt"></i>
+                        </button>
+                    `;
+                }
+            } else {
+                // Compact pattern: 1, 2, 3 ... (last-1), (last)
+                // Keep first 3 and last 2 visible while ensuring currentPage isn't lost
+                const leftPages = [1, 2, 3];
+                const rightPages = [totalPages - 1, totalPages];
+
+                leftPages.forEach((p) => {
+                    if (p <= totalPages) {
+                        html += `
+                            <button class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">
+                                ${p}
+                            </button>
+                        `;
+                    }
+                });
+
+                // If currentPage is in the middle (not in leftPages or rightPages), show it next to ellipsis
+                const inLeft = leftPages.includes(currentPage);
+                const inRight = rightPages.includes(currentPage);
+
+                html += `
+                    <button class="page-btn ellipsis-btn" id="expand-pages-btn" title="Click to show all pages">
+                        ...
+                    </button>
+                `;
+
+                if (!inLeft && !inRight) {
+                    html += `
+                        <button class="page-btn active" data-page="${currentPage}">
+                            ${currentPage}
+                        </button>
+                        <button class="page-btn ellipsis-btn" id="expand-pages-btn-2" title="Click to show all pages">
+                            ...
+                        </button>
+                    `;
+                }
+
+                rightPages.forEach((p) => {
+                    if (p > 3 && p <= totalPages) {
+                        html += `
+                            <button class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">
+                                ${p}
+                            </button>
+                        `;
+                    }
+                });
+            }
+
+            // Next button (>)
+            html += `
+                <button class="page-btn" id="next-page-btn" ${currentPage === totalPages ? 'disabled' : ''} title="Next Page">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+
+            paginationControls.innerHTML = html;
+
+            // Attach pagination events
+            const prevBtn = document.getElementById('prev-page-btn');
+            const nextBtn = document.getElementById('next-page-btn');
+            const expandBtn = document.getElementById('expand-pages-btn');
+            const expandBtn2 = document.getElementById('expand-pages-btn-2');
+            const collapseBtn = document.getElementById('collapse-pages-btn');
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderCurrentPage();
+                    }
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderCurrentPage();
+                    }
+                });
+            }
+
+            [expandBtn, expandBtn2].forEach((btn) => {
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        expandAllPages = true;
+                        renderCurrentPage();
+                    });
+                }
+            });
+
+            if (collapseBtn) {
+                collapseBtn.addEventListener('click', () => {
+                    expandAllPages = false;
+                    renderCurrentPage();
+                });
+            }
+
+            document.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    currentPage = Number(btn.dataset.page);
+                    renderCurrentPage();
+                });
+            });
+        }
+
+        function renderUsersTable(list) {
+            usersTbody.innerHTML = list.map((u) => {
+                const link = getExistingDownloadLink(u);
+                const dob = normalizeDateInput(u.dob) || '-';
+                const issue = normalizeDateInput(u.issueDate) || '-';
+                const regDate = normalizeDateInput(u.registrationDate) || '-';
+                const renewal = normalizeDateInput(getExistingRenewal(u)) || '-';
+                const expiration = normalizeDateInput(getExistingExpiration(u)) || '-';
+                const expired = isExpiredCard(u);
+
+                const expCell = expiration === '-'
+                    ? '-'
+                    : `<span class="badge ${expired ? 'badge-expired' : 'badge-valid'}">${escapeHtml(expiration)}${expired ? ' (Expired)' : ''}</span>`;
+
+                const linkCell = link
+                    ? `<a href="${escapeAttr(link)}" target="_blank" rel="noopener noreferrer" class="view-link-btn"><i class="fas fa-external-link-alt"></i> View</a>`
+                    : `<span style="color: #94a3b8;">-</span>`;
+
+                return `
+                    <tr>
+                        <td class="sticky-col-left"><strong>${escapeHtml(u.userId)}</strong></td>
+                        <td>${escapeHtml(u.name || '-')}</td>
+                        <td>${escapeHtml(u.email || '-')}</td>
+                        <td>${escapeHtml(u.nationality || '-')}</td>
+                        <td>${escapeHtml(u.religion || '-')}</td>
+                        <td>${escapeHtml(u.sex || '-')}</td>
+                        <td><span class="badge badge-blood">${escapeHtml(u.bloodGroup || '-')}</span></td>
+                        <td>${escapeHtml(u.division || '-')}</td>
+                        <td>${escapeHtml(u.district || '-')}</td>
+                        <td>${escapeHtml(u.upazila || '-')}</td>
+                        <td>${escapeHtml(dob)}</td>
+                        <td>${escapeHtml(issue)}</td>
+                        <td>${escapeHtml(regDate)}</td>
+                        <td>${escapeHtml(renewal)}</td>
+                        <td>${expCell}</td>
+                        <td>${linkCell}</td>
+                        <td class="sticky-col-right">
+                            <div class="action-group">
+                                <button class="btn btn-warning edit-user-btn" data-id="${escapeAttr(u.userId)}">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-danger delete-user-btn" data-id="${escapeAttr(u.userId)}">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.edit-user-btn').forEach((btn) => {
+                btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+            });
+
+            document.querySelectorAll('.delete-user-btn').forEach((btn) => {
+                btn.addEventListener('click', () => handleDeleteUser(btn.dataset.id));
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/'/g, '&#39;');
+        }
+
+        function setFilter(filterName) {
+            if (activeFilter === filterName && filterName !== 'all') {
+                activeFilter = 'all';
+            } else {
+                activeFilter = filterName;
+            }
+
+            expandAllPages = false;
+
+            document.querySelectorAll('.pill-btn').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.filter === activeFilter);
+            });
+            document.querySelectorAll('.stat-card').forEach((card) => {
+                card.classList.toggle('active-filter', card.dataset.filter === activeFilter);
+            });
+            document.querySelectorAll('.legend-item').forEach((item) => {
+                item.classList.toggle('active-filter', item.dataset.filter === activeFilter);
+            });
+
+            applyFiltersAndRender(true);
+        }
+
+        function openEditModal(userId) {
+            const user = allUsersList.find((item) => item.userId === userId);
+            if (!user) return;
+
+            editingUserId = userId;
+            document.getElementById('edit-id').value = user.userId;
+            document.getElementById('edit-email').value = user.email || '';
+            document.getElementById('edit-name').value = user.name || '';
+            document.getElementById('edit-nationality').value = user.nationality || 'Bangladesh';
+            document.getElementById('edit-religion').value = user.religion || 'Islam';
+            document.getElementById('edit-sex').value = user.sex || 'Male';
+            document.getElementById('edit-blood-group').value = user.bloodGroup || 'A+';
+            document.getElementById('edit-division').value = user.division || 'Dhaka';
+            document.getElementById('edit-district').value = user.district || '';
+            document.getElementById('edit-upazila').value = user.upazila || '';
+            document.getElementById('edit-dob').value = normalizeDateInput(user.dob);
+            document.getElementById('edit-issue-date').value = normalizeDateInput(user.issueDate);
+            document.getElementById('edit-reg-date').value = normalizeDateInput(user.registrationDate);
+            document.getElementById('edit-renewal-date').value = normalizeDateInput(getExistingRenewal(user));
+            document.getElementById('edit-expiration-date').value = normalizeDateInput(getExistingExpiration(user));
+            document.getElementById('edit-download-link').value = getExistingDownloadLink(user);
+
+            editModal.classList.add('active');
+        }
+
+        function closeEditModal() {
+            editingUserId = null;
+            editModal.classList.remove('active');
+        }
+
+        editUserForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!editingUserId) return;
+
+            saveEditBtn.disabled = true;
+            saveEditBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            try {
+                const existingUser = allUsersList.find((item) => item.userId === editingUserId);
+                const regDateInput = document.getElementById('edit-reg-date').value;
+                let finalRegDate = existingUser?.registrationDate || '';
+
+                if (regDateInput) {
+                    const oldDateOnly = normalizeDateInput(existingUser?.registrationDate);
+                    if (regDateInput !== oldDateOnly) {
+                        finalRegDate = new Date(regDateInput + 'T00:00:00.000Z').toISOString();
+                    }
+                } else {
+                    finalRegDate = '';
+                }
+
+                const updatedPayload = {
+                    name: document.getElementById('edit-name').value.trim(),
+                    nationality: document.getElementById('edit-nationality').value.trim(),
+                    religion: document.getElementById('edit-religion').value,
+                    sex: document.getElementById('edit-sex').value,
+                    bloodGroup: document.getElementById('edit-blood-group').value,
+                    division: document.getElementById('edit-division').value,
+                    district: document.getElementById('edit-district').value.trim(),
+                    upazila: document.getElementById('edit-upazila').value.trim(),
+                    dob: document.getElementById('edit-dob').value,
+                    issueDate: document.getElementById('edit-issue-date').value,
+                    registrationDate: finalRegDate,
+                    renewaldate: document.getElementById('edit-renewal-date').value,
+                    expirationdate: document.getElementById('edit-expiration-date').value,
+                    idcarddownloadlink: document.getElementById('edit-download-link').value.trim()
+                };
+
+                await update(ref(database, `users/${editingUserId}`), updatedPayload);
+                showAlert(`User ${editingUserId} updated successfully!`, 'success');
+                closeEditModal();
+                await loadUsers();
+            } catch (err) {
+                console.error('Update error:', err);
+                showAlert('Failed to update user: ' + err.message, 'error');
+            } finally {
+                saveEditBtn.disabled = false;
+                saveEditBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+            }
+        });
+
+        async function handleDeleteUser(userId) {
+            const confirmed = confirm(`Are you sure you want to permanently delete user ID: ${userId}?`);
+            if (!confirmed) return;
+
+            try {
+                await remove(ref(database, `users/${userId}`));
+                showAlert(`User ${userId} deleted successfully.`, 'success');
+                await loadUsers();
+            } catch (err) {
+                console.error('Delete error:', err);
+                showAlert('Failed to delete user: ' + err.message, 'error');
+            }
+        }
+
+        // Filter, Donut & Search Listeners
+        document.querySelectorAll('.pill-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+        });
+
+        document.querySelectorAll('.stat-card').forEach((card) => {
+            card.addEventListener('click', () => setFilter(card.dataset.filter));
+        });
+
+        document.querySelectorAll('.legend-item, .donut-segment').forEach((el) => {
+            el.addEventListener('click', () => setFilter(el.dataset.filter));
+        });
+
+        searchInput.addEventListener('input', () => applyFiltersAndRender(true));
+
+        adminLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value;
+
+            adminLoginBtn.disabled = true;
+            adminLoginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                const isAdmin = await verifyAdminRole(cred.user.uid);
+
+                if (!isAdmin) {
+                    await signOut(auth);
+                    showAlert('This account does not have Admin privileges.', 'error');
+                    return;
+                }
+
+                showAlert('Admin login successful!', 'success');
+            } catch (err) {
+                console.error('Admin login error:', err);
+                showAlert('Invalid admin email or password.', 'error');
+            } finally {
+                adminLoginBtn.disabled = false;
+                adminLoginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login to Admin Panel';
+            }
+        });
+
+        adminLogoutBtn.addEventListener('click', async () => {
+            await signOut(auth);
+            showAlert('Logged out from Admin Panel.', 'info');
+        });
+
+        refreshBtn.addEventListener('click', loadUsers);
+        closeEditModalBtn.addEventListener('click', closeEditModal);
+        cancelEditBtn.addEventListener('click', closeEditModal);
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) closeEditModal();
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                loginSection.style.display = 'block';
+                dashboardSection.style.display = 'none';
+                adminControls.style.display = 'none';
+                return;
+            }
+
+            const isAdmin = await verifyAdminRole(user.uid);
+            if (!isAdmin) {
+                loginSection.style.display = 'block';
+                dashboardSection.style.display = 'none';
+                adminControls.style.display = 'none';
+                return;
+            }
+
+            loginSection.style.display = 'none';
+            dashboardSection.style.display = 'block';
+            adminControls.style.display = 'flex';
+            adminEmailBadge.textContent = user.email;
+            await loadUsers();
+        });
+    </script>
+</body>
+</html>
